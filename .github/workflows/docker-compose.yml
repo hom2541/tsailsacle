@@ -1,22 +1,19 @@
-name: Deploy to Private Server
-
-on:
-  push:
-    branches: [ main ]
+name: Connect to Tailscale
+on: [push]
 
 jobs:
-  build:
+  tailscale:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Connect to Tailscale
-        uses: tailscale/github-action@v4
+      # 使用官方 Action 连接 Tailscale
+      - name: Tailscale
+        uses: tailscale/github-action@v2
         with:
-          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          authkey: ${{ tskey-auth-kFN9yHUTSX11CNTRL-FbW8MoS19zN17uc4NcRoyNpG6xd7GY7Zc }}
 
-      - name: Test connection
-        run: |
-          # 此时 Actions 已经接入虚拟局域网，可以直接通过 Tailscale IP 访问你的设备
-          ping -c 4 <你的局域网设备Tailscale分配的IP>
+      # 连接成功后，可以执行需要内网访问的测试或部署命令
+      - name: Ping private server
+        run: ping -c 4 <你的内网服务器IP>
